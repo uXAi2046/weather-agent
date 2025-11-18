@@ -1,0 +1,251 @@
+# Spring AI Weather Agent Configuration
+# 天气查询Agent应用配置文件
+
+spring:
+  application:
+    name: spring-ai-weather-agent
+  
+  # Profile配置
+  profiles:
+    active: dev
+  
+  # Nacos配置
+  cloud:
+    nacos:
+      discovery:
+        # Nacos服务器地址
+        server-addr: localhost:7080
+        # 服务注册
+        enabled: true
+        # 命名空间
+        namespace: public
+        # 分组
+        group: DEFAULT_GROUP
+      config:
+        # Nacos配置中心地址
+        server-addr: localhost:7080
+        # 配置文件格式
+        file-extension: yaml
+        # 命名空间
+        namespace: public
+        # 分组
+        group: DEFAULT_GROUP
+  
+  # Spring AI配置
+  ai:
+    # 聊天观测配置
+    chat:
+      client:
+        observations:
+          log-prompt: true
+      observations:
+        log-prompt: true
+        log-completion: true
+    
+    # 图像观测配置
+    image:
+      observations:
+        log-prompt: true
+    
+    # 向量存储观测配置
+    vectorstore:
+      observations:
+        log-query-response: true
+    
+    # Alibaba配置
+    alibaba:
+      # DeepSeek配置
+      deepseek:
+        # 启用DeepSeek
+        enabled: true
+        # API Key通过环境变量提供
+        api-key: ${DEEPSEEK_API_KEY:your-deepseek-api-key}
+        # 模型配置
+        chat:
+          # Chat API Key配置
+          api-key: ${DEEPSEEK_API_KEY:your-deepseek-api-key}
+          options:
+            # 使用DeepSeek模型
+            model: deepseek-chat
+            # 温度参数，控制回答的创造性
+            temperature: 0.7
+            # 最大token数
+            max-tokens: 2000
+            # 流式响应
+            stream: false
+      
+      # Agent代理配置
+      agent:
+        proxy:
+          nacos:
+            # Nacos服务器地址
+            server-addr: 127.0.0.1:7080
+            # Nacos用户名
+            username: nacos
+            # Nacos密码
+            password: nacos
+            # Prompt Key
+            prompt-key: mse-nacos-helper
+      
+      # ARMS可观测配置
+      arms:
+        # 启用ARMS
+        enabled: true
+        # 工具监控
+        tool:
+          enabled: true
+        # 模型监控
+        model:
+          # 捕获输入
+          capture-input: true
+          # 捕获输出
+          capture-output: true
+
+    # MCP配置
+    mcp:
+      # MCP服务器配置
+      servers:
+        weather:
+          # Weather MCP Server配置
+          name: weather-mcp-server
+          description: "Weather query MCP server for Amap API"
+          # 工具配置将在代码中动态注册
+    
+# 应用程序自定义配置
+weather:
+  # 高德地图API配置
+  amap:
+    # API Key通过环境变量提供
+    api-key: ${AMAP_API_KEY:your-amap-api-key}
+    # API基础URL
+    base-url: https://restapi.amap.com/v3/weather
+    # 请求超时时间(秒)
+    timeout: 10
+    # 重试次数
+    retry-count: 3
+  
+  # 城市数据配置
+  city:
+    # 城市数据文件路径
+    data-file: classpath:data/AMap_adcode_citycode.xlsx
+    # 缓存配置
+    cache:
+      # 缓存大小
+      max-size: 10000
+      # 缓存过期时间(分钟)
+      expire-minutes: 60
+  
+  # 天气数据缓存配置
+  cache:
+    # 天气数据缓存时间(分钟)
+    weather-expire-minutes: 5
+    # 缓存大小
+    max-size: 1000
+
+# 日志配置
+logging:
+  level:
+    # 应用程序日志级别
+    com.alibaba.ai.weather: INFO
+    # Spring AI日志级别
+    org.springframework.ai: DEBUG
+    # HTTP客户端日志级别
+    org.springframework.web.reactive.function.client: DEBUG
+  
+  # 日志格式
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  # 日志文件配置
+  file:
+    name: logs/weather-agent.log
+    max-size: 10MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  
+  # Prometheus metrics配置
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  
+  # 链路追踪配置
+  tracing:
+    sampling:
+      probability: 1.0
+  
+  # OTLP配置
+  otlp:
+    # 链路追踪导出配置
+    tracing:
+      export:
+        enabled: true
+      endpoint: http://localhost:4318/v1/traces
+    # 指标导出配置
+    metrics:
+      export:
+        enabled: false
+    # 日志导出配置
+    logging:
+      export:
+        enabled: false
+  
+  # OpenTelemetry资源属性配置
+  opentelemetry:
+    resource-attributes:
+      service:
+        name: agent-nacos-prompt-test
+        version: "1.0"
+
+# OpenTelemetry配置
+otel:
+  # 服务名称
+  service:
+    name: ${spring.application.name}
+  # 链路追踪配置
+  traces:
+    exporter: otlp
+  # 指标配置
+  metrics:
+    exporter: otlp
+  # OTLP导出器配置
+  exporter:
+    otlp:
+      # OTLP接收器地址 (连接到已启动的中间件服务)
+      endpoint: http://localhost:4318
+      # 协议类型
+      protocol: http/protobuf
+
+---
+# 开发环境配置
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    root: INFO
+    com.alibaba.ai.weather: DEBUG
+
+---
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+logging:
+  level:
+    root: WARN
+    com.alibaba.ai.weather: INFO
