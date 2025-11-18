@@ -1,0 +1,5 @@
+# This file ensures the data directory is created in the repository
+# 此文件确保data目录在仓库中被创建
+
+# The AMap_adcode_citycode.xlsx file should be placed in this directory
+# AMap_adcode_citycode.xlsx 文件应该放置在此目录中
